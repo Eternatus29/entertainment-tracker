@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { KeyRound, LoaderCircle, LogOut } from "lucide-react";
+import { startRegistration } from "@simplewebauthn/browser";
 import { Button } from "@/components/ui/button";
-import { authClient } from "@/lib/auth-client";
+import { isRegistrationOptions, postAuth } from "@/lib/auth-client";
 
 export function AccountControls({ email }: { email: string }) {
   const [busy, setBusy] = useState(false);
@@ -14,14 +15,19 @@ export function AccountControls({ email }: { email: string }) {
     setMessage(null);
 
     try {
-      const result = await authClient.passkey.addPasskey({
-        name: "Afterglow passkey",
-      });
-
-      if (result.error) {
-        throw new Error(result.error.message ?? "Could not register a passkey.");
+      const optionsResult = await postAuth(
+        "/api/auth/passkey/register-options",
+        {},
+      );
+      if (!isRegistrationOptions(optionsResult.options)) {
+        throw new Error("The server returned invalid passkey options.");
       }
 
+      const credential = await startRegistration({ optionsJSON: optionsResult.options });
+      await postAuth("/api/auth/passkey/register", {
+        credential,
+        name: "Afterglow passkey",
+      });
       setMessage("Passkey added to your account.");
     } catch (cause) {
       setMessage(cause instanceof Error ? cause.message : "Could not register a passkey.");
@@ -35,10 +41,7 @@ export function AccountControls({ email }: { email: string }) {
     setMessage(null);
 
     try {
-      const result = await authClient.signOut();
-      if (result.error) {
-        throw new Error(result.error.message ?? "Could not sign out.");
-      }
+      await postAuth("/api/auth/sign-out", {});
       window.location.replace("/login");
     } catch (cause) {
       setMessage(cause instanceof Error ? cause.message : "Could not sign out.");

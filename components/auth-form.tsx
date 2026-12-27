@@ -3,9 +3,10 @@
 import ReCAPTCHA from "react-google-recaptcha";
 import { useRef, useState, type FormEvent } from "react";
 import { AlertCircle, KeyRound, LoaderCircle, Mail } from "lucide-react";
+import { startAuthentication } from "@simplewebauthn/browser";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { authClient } from "@/lib/auth-client";
+import { isAuthenticationOptions, postAuth } from "@/lib/auth-client";
 
 const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_V2_SITE_KEY ?? "";
 
@@ -27,19 +28,15 @@ export function AuthForm() {
     setNotice(null);
 
     try {
-      const result = await authClient.signIn.magicLink({
+      const result = await postAuth("/api/auth/magic-link", {
         email: email.trim(),
-        callbackURL: "/",
-        fetchOptions: {
-          headers: { "x-captcha-response": token },
-        },
+        captchaToken: token,
       });
-
-      if (result.error) {
-        throw new Error(result.error.message ?? "Could not send your sign-in link.");
-      }
-
-      setNotice("If the address is valid, a sign-in link will arrive shortly. It expires in 5 minutes.");
+      setNotice(
+        typeof result.message === "string"
+          ? result.message
+          : "If the address is valid, a sign-in link will arrive shortly.",
+      );
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not send your sign-in link.");
     } finally {
@@ -56,16 +53,16 @@ export function AuthForm() {
     setError(null);
 
     try {
-      const result = await authClient.signIn.passkey({
-        fetchOptions: {
-          headers: { "x-captcha-response": token },
-        },
-      });
-
-      if (result.error) {
-        throw new Error(result.error.message ?? "Could not sign in with your passkey.");
+      const optionsResult = await postAuth(
+        "/api/auth/passkey/authentication-options",
+        { captchaToken: token },
+      );
+      if (!isAuthenticationOptions(optionsResult.options)) {
+        throw new Error("The server returned invalid passkey options.");
       }
 
+      const credential = await startAuthentication({ optionsJSON: optionsResult.options });
+      await postAuth("/api/auth/passkey/authenticate", { credential });
       window.location.replace("/");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not sign in with your passkey.");

@@ -37,8 +37,9 @@ function getClientPromise(): Promise<MongoClient> {
   return globalThis.mongoClientPromise;
 }
 
-export function getMongoDatabase(): Db {
-  return getMongoClient().db(databaseName);
+export async function getMongoDatabase(): Promise<Db> {
+  const client = await getClientPromise();
+  return client.db(databaseName);
 }
 
 export type StoredMedia = MediaInput & {

@@ -23,10 +23,9 @@ A personal library for games, anime, movies, and web series. Search supported ca
 
 3. Copy `.env.example` to `.env.local` and configure the required authentication values:
 
-   - Set `BETTER_AUTH_SECRET` to a unique random value of at least 32 characters. Generate one with `npx auth secret`.
-   - Set `BETTER_AUTH_URL` to the canonical app origin. Passkeys require the same origin and HTTPS outside localhost.
-   - Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM` for outgoing magic links.
-   - Create a Google reCAPTCHA v2 checkbox site key and secret for the host, then set `NEXT_PUBLIC_RECAPTCHA_V2_SITE_KEY` and `RECAPTCHA_V2_SECRET_KEY`.
+   - Set `APP_ORIGIN` to the app's canonical origin. Passkeys require the same origin and HTTPS outside localhost.
+   - For Gmail SMTP, keep `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, and `SMTP_SECURE=false`; set `SMTP_USER` to your full Gmail address, `SMTP_FROM` to your sender address, and `SMTP_PASSWORD` to a Google App Password. Google requires 2-Step Verification to create an App Password. Do not use or share your regular Google password.
+   - Create Google reCAPTCHA v2 checkbox keys for the app's host, then set `NEXT_PUBLIC_RECAPTCHA_V2_SITE_KEY` and `RECAPTCHA_V2_SECRET_KEY`. The site key is public; keep the secret only in `.env.local` or your deployment's secret store.
    - Add `TMDB_BEARER_TOKEN` or `TMDB_API_KEY` if you want movie catalog search.
 
 4. Start the app:
@@ -39,7 +38,7 @@ A personal library for games, anime, movies, and web series. Search supported ca
 
 MongoDB stores its data in the persistent `mongo-data` Docker volume. `docker compose down` stops MongoDB without deleting your library; avoid `docker compose down -v` unless you intend to remove the data.
 
-Authentication uses passwordless email magic links and passkeys. New users can register after verifying their email; each account's library and backup operations are isolated by its authenticated user ID. Google reCAPTCHA v2 is verified server-side for sign-in requests.
+Authentication is implemented in the app and stored in MongoDB: email magic links create/verify accounts, passkeys use the WebAuthn standard through the `@simplewebauthn` libraries, and database-backed HTTP-only sessions protect pages and APIs. Google reCAPTCHA v2 is verified server-side before email-link and passkey sign-in. There is no hosted authentication provider. Auth records use dedicated `auth_*` collections; any unused collections from the previous auth setup are left untouched.
 
 Existing library rows created before authentication have no owner. To preserve them, set `LEGACY_LIBRARY_OWNER_EMAIL` to the email address of the account that should own those rows before that account signs in. Only that verified account can claim them; otherwise the legacy rows remain inaccessible until imported into the intended account.
 
