@@ -78,6 +78,7 @@ import {
   type MediaUpdate,
 } from "@/lib/media";
 import { DiscoveryCard } from "@/components/discovery-card";
+import { AccountControls } from "@/components/account-controls";
 import { HeroPortal } from "@/components/hero-portal";
 import { PurchaseManager } from "@/components/purchase-manager";
 import { resetPointerTilt, updatePointerTilt } from "@/lib/pointer-tilt";
@@ -734,7 +735,13 @@ function DiscoveryShelf({
   );
 }
 
-export default function Tracker({ page = "overview" }: { page?: TrackerPage }) {
+export default function Tracker({
+  page = "overview",
+  userEmail,
+}: {
+  page?: TrackerPage;
+  userEmail: string;
+}) {
   const [items, setItems] = useState<MediaItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -1157,13 +1164,7 @@ export default function Tracker({ page = "overview" }: { page?: TrackerPage }) {
             </SidebarGroup>
           </SidebarContent>
           <SidebarFooter>
-            <div className="sidebar-profile">
-              <div className="profile-avatar">P1</div>
-              <div className="profile-copy">
-                <span className="profile-name">Your collection</span>
-                <span className="profile-subtitle">Local player profile</span>
-              </div>
-            </div>
+            <AccountControls email={userEmail} />
           </SidebarFooter>
           <SidebarRail />
         </Sidebar>
