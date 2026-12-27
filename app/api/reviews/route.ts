@@ -1,10 +1,14 @@
 import { z } from "zod";
+import { getApiAuth } from "@/lib/auth";
 import {
   gameReviewsApiSchema,
   gameReviewsResponseSchema,
 } from "@/lib/media";
 
 export async function GET(request: Request) {
+  const authResult = await getApiAuth(request);
+  if (!authResult.ok) return authResult.response;
+
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id")?.trim() ?? "";
 

@@ -1,9 +1,13 @@
+import { getApiAuth } from "@/lib/auth";
 import { mediaBackupSchema } from "@/lib/media";
 import { getMediaCollection } from "@/lib/mongodb";
 
 const maxBackupBytes = 5 * 1024 * 1024;
 
 export async function POST(request: Request) {
+  const authResult = await getApiAuth(request);
+  if (!authResult.ok) return authResult.response;
+
   const contentLength = Number(request.headers.get("content-length"));
 
   if (Number.isFinite(contentLength) && contentLength > maxBackupBytes) {
@@ -42,7 +46,10 @@ export async function POST(request: Request) {
   try {
     const collection = await getMediaCollection();
     const existing = await collection
-      .find({}, { projection: { type: 1, source: 1, sourceId: 1, title: 1 } })
+      .find(
+        { ownerId: authResult.user.id },
+        { projection: { type: 1, source: 1, sourceId: 1, title: 1 } },
+      )
       .toArray();
     const keys = new Set(existing.map(getImportKey));
     const documents = parsed.data.items.flatMap((item) => {
@@ -59,6 +66,7 @@ export async function POST(request: Request) {
       return [
         {
           ...media,
+          ownerId: authResult.user.id,
           createdAt: new Date(createdAt),
           updatedAt: new Date(updatedAt),
         },

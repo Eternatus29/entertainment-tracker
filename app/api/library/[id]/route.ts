@@ -1,4 +1,5 @@
 import { ObjectId } from "mongodb";
+import { getApiAuth } from "@/lib/auth";
 import { mediaUpdateSchema } from "@/lib/media";
 import { getMediaCollection, serializeMedia } from "@/lib/mongodb";
 
@@ -6,6 +7,9 @@ export async function PATCH(
   request: Request,
   context: RouteContext<"/api/library/[id]">,
 ) {
+  const authResult = await getApiAuth(request);
+  if (!authResult.ok) return authResult.response;
+
   const { id } = await context.params;
 
   if (!ObjectId.isValid(id)) {
@@ -32,7 +36,10 @@ export async function PATCH(
   try {
     const collection = await getMediaCollection();
     const objectId = new ObjectId(id);
-    const existing = await collection.findOne({ _id: objectId });
+    const existing = await collection.findOne({
+      _id: objectId,
+      ownerId: authResult.user.id,
+    });
 
     if (!existing) {
       return Response.json({ error: "Library entry not found." }, { status: 404 });
@@ -70,7 +77,7 @@ export async function PATCH(
     }
 
     const result = await collection.updateOne(
-      { _id: objectId },
+      { _id: objectId, ownerId: authResult.user.id },
       { $set: { ...update, updatedAt: new Date() } },
     );
 
@@ -78,7 +85,10 @@ export async function PATCH(
       return Response.json({ error: "Library entry not found." }, { status: 404 });
     }
 
-    const item = await collection.findOne({ _id: objectId });
+    const item = await collection.findOne({
+      _id: objectId,
+      ownerId: authResult.user.id,
+    });
 
     if (!item) {
       throw new Error("The updated library entry could not be read back.");
@@ -95,9 +105,12 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   context: RouteContext<"/api/library/[id]">,
 ) {
+  const authResult = await getApiAuth(request);
+  if (!authResult.ok) return authResult.response;
+
   const { id } = await context.params;
 
   if (!ObjectId.isValid(id)) {
@@ -106,7 +119,10 @@ export async function DELETE(
 
   try {
     const collection = await getMediaCollection();
-    const result = await collection.deleteOne({ _id: new ObjectId(id) });
+    const result = await collection.deleteOne({
+      _id: new ObjectId(id),
+      ownerId: authResult.user.id,
+    });
 
     if (result.deletedCount === 0) {
       return Response.json({ error: "Library entry not found." }, { status: 404 });

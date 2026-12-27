@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { getApiAuth } from "@/lib/auth";
 import { formatCatalogPrice, type CatalogResult } from "@/lib/media";
 
 const animeMediaSchema = z.object({
@@ -99,6 +100,9 @@ const steamResponseCache = new Map<
 >();
 
 export async function GET(request: Request) {
+  const authResult = await getApiAuth(request);
+  if (!authResult.ok) return authResult.response;
+
   const { searchParams } = new URL(request.url);
   let animeSeeds: string[];
   let gameSeeds: string[];

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { getApiAuth } from "@/lib/auth";
 import { formatCatalogPrice, type CatalogResult } from "@/lib/media";
 
 const anilistResponseSchema = z.object({
@@ -72,6 +73,9 @@ const tvmazeSearchSchema = z.array(
 );
 
 export async function GET(request: Request) {
+  const authResult = await getApiAuth(request);
+  if (!authResult.ok) return authResult.response;
+
   const { searchParams } = new URL(request.url);
   const type = searchParams.get("type");
   const query = searchParams.get("q")?.trim() ?? "";

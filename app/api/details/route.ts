@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { getApiAuth } from "@/lib/auth";
 import { formatCatalogPrice, type MediaDetails } from "@/lib/media";
 import { catalogDescriptionToText } from "@/lib/catalog-description";
 
@@ -161,6 +162,9 @@ const tvmazeShowDetailsSchema = z.object({
 });
 
 export async function GET(request: Request) {
+  const authResult = await getApiAuth(request);
+  if (!authResult.ok) return authResult.response;
+
   const { searchParams } = new URL(request.url);
   const type = searchParams.get("type");
   const id = searchParams.get("id")?.trim() ?? "";

@@ -1,14 +1,18 @@
 import { connection } from "next/server";
+import { getApiAuth } from "@/lib/auth";
 import { mediaInputSchema } from "@/lib/media";
 import { getMediaCollection, serializeMedia } from "@/lib/mongodb";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const authResult = await getApiAuth(request);
+  if (!authResult.ok) return authResult.response;
+
   await connection();
 
   try {
     const collection = await getMediaCollection();
     const items = await collection
-      .find({})
+      .find({ ownerId: authResult.user.id })
       .sort({ updatedAt: -1 })
       .toArray();
 
@@ -23,6 +27,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const authResult = await getApiAuth(request);
+  if (!authResult.ok) return authResult.response;
+
   let body: unknown;
 
   try {
@@ -46,10 +53,14 @@ export async function POST(request: Request) {
     const collection = await getMediaCollection();
     const result = await collection.insertOne({
       ...parsed.data,
+      ownerId: authResult.user.id,
       createdAt: now,
       updatedAt: now,
     });
-    const item = await collection.findOne({ _id: result.insertedId });
+    const item = await collection.findOne({
+      _id: result.insertedId,
+      ownerId: authResult.user.id,
+    });
 
     if (!item) {
       throw new Error("The new library entry could not be read back.");
