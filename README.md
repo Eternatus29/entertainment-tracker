@@ -50,6 +50,7 @@ Existing library rows created before authentication have no owner. To preserve t
 - Track episode or game progress, ratings, favorites, platforms, playtime, completion dates, and personal notes.
 - Search across titles, genres, platforms, and notes; filter by type, status, or favorites; sort and switch between grid and list views.
 - Sign in with email magic links or passkeys protected by Google reCAPTCHA v2.
+- Personalize your profile with a curated avatar and cover image, and manage passkey sign-in and sign-out from its account settings.
 - Navigate a dedicated overview, all-library, games, anime, movies, web series, and discovery page from the persistent sidebar.
 - Explore collection insights, including completion rate, time invested, and frequently logged genres.
 - Explore a Three.js ambient world with pointer-reactive particles, scroll parallax, click ripples, and 3D-tilting cards; use the custom sci-fi cursor on mouse devices, with native cursors retained for touch and reduced-motion preferences.

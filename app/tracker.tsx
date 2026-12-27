@@ -79,6 +79,7 @@ import {
 } from "@/lib/media";
 import { DiscoveryCard } from "@/components/discovery-card";
 import { AccountControls } from "@/components/account-controls";
+import { ProfileSettings } from "@/components/profile-settings";
 import { HeroPortal } from "@/components/hero-portal";
 import { PurchaseManager } from "@/components/purchase-manager";
 import { resetPointerTilt, updatePointerTilt } from "@/lib/pointer-tilt";
@@ -140,7 +141,7 @@ const STATUSES: { value: MediaStatus; label: string }[] = [
 
 const errorSchema = z.object({ error: z.string() });
 
-export type TrackerPage = "overview" | "library" | "games" | "anime" | "movies" | "series" | "discover";
+export type TrackerPage = "overview" | "library" | "games" | "anime" | "movies" | "series" | "discover" | "profile";
 type SortMode = "recent" | "title" | "rating" | "playtime" | "progress";
 type ViewMode = "grid" | "list";
 type PersonalDraft = {
@@ -774,6 +775,7 @@ export default function Tracker({
     movies: "Movies",
     series: "Web series",
     discover: "Discover",
+    profile: "Your profile",
   }[page];
   const showLibrary =
     page === "library" || page === "games" || page === "anime" || page === "movies" || page === "series";
@@ -1164,7 +1166,7 @@ export default function Tracker({
             </SidebarGroup>
           </SidebarContent>
           <SidebarFooter>
-            <AccountControls email={userEmail} />
+            <AccountControls email={userEmail} isActive={page === "profile"} />
           </SidebarFooter>
           <SidebarRail />
         </Sidebar>
@@ -1183,10 +1185,12 @@ export default function Tracker({
           </div>
           <div className="topbar-actions">
             <span className="sync-status"><span className="sync-dot" /> LOCAL SAVE ACTIVE</span>
-            <Button className="button-primary" onClick={() => setIsAdding(true)}>
-              <Plus size={16} />
-              <span>Add to library</span>
-            </Button>
+            {page !== "profile" && (
+              <Button className="button-primary" onClick={() => setIsAdding(true)}>
+                <Plus size={16} />
+                <span>Add to library</span>
+              </Button>
+            )}
           </div>
         </header>
 
@@ -1575,6 +1579,8 @@ export default function Tracker({
           </section>
             </>
           )}
+
+          {page === "profile" && <ProfileSettings email={userEmail} />}
 
           <footer className="footer-note">
             <span><Sparkles size={14} /> PERSONAL SAVE FILE · LOCAL DATABASE</span>

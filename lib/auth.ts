@@ -36,6 +36,8 @@ export type UserRecord = {
   email: string;
   emailVerifiedAt: Date;
   createdAt: Date;
+  avatarId?: string;
+  backgroundId?: string;
 };
 
 export type SessionRecord = {

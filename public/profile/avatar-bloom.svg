@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none">
+  <defs>
+    <linearGradient id="g" x1="14" y1="4" x2="150" y2="158" gradientUnits="userSpaceOnUse"><stop stop-color="#E9A9D6"/><stop offset="1" stop-color="#7161B6"/></linearGradient>
+    <linearGradient id="s" x1="50" y1="45" x2="108" y2="133" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE8D8"/><stop offset="1" stop-color="#D9A48F"/></linearGradient>
+  </defs>
+  <rect width="160" height="160" rx="38" fill="url(#g)"/>
+  <circle cx="80" cy="77" r="57" fill="#F3D0EC" fill-opacity=".2"/>
+  <path d="M54 43c-8-21 7-26 17-11 8-19 22-13 18 5 20-10 27 4 10 15 18 7 14 22-5 20-4 18-21 20-23 2-15 12-28 2-13-12-19-4-12-19 7-19-6-14-1-26 11Z" fill="#FFF2FA"/>
+  <ellipse cx="81" cy="81" rx="33" ry="38" fill="url(#s)"/>
+  <path d="M47 75c0-30 17-44 37-44 23 0 36 18 33 46-15-3-27-13-32-25-8 12-21 19-38 23Z" fill="#473757"/>
+  <path d="M53 130c5-18 16-28 28-28s23 10 28 28" fill="#D9C5F1"/>
+  <circle cx="68" cy="83" r="3" fill="#3C3348"/><circle cx="94" cy="83" r="3" fill="#3C3348"/>
+  <path d="M73 96c5 4 11 4 16 0" stroke="#A45E85" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="127" cy="121" r="5" fill="#FFE5A8"/>
+</svg>
